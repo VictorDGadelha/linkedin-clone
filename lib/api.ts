@@ -101,6 +101,50 @@ export async function guardarVaga(vaga: VagaNova, autorId: string) {
   return gravar<Vaga>("POST", "/vagas", { ...vaga, autorId });
 }
 
+/** (aula 10) O PUT manda a vaga inteira: o que a API guarda é o que o formulário mostrou. */
+export async function trocarVaga(id: string, vaga: VagaNova) {
+  return gravar<Vaga>("PUT", `/vagas/${encodeURIComponent(id)}`, vaga);
+}
+
+/** (aula 10) Responde 204, sem corpo. As candidaturas da vaga, quem apaga junto é a API. */
+export async function apagarVaga(id: string) {
+  return gravar<null>("DELETE", `/vagas/${encodeURIComponent(id)}`);
+}
+
+/** As vagas abertas de UMA pessoa, para o painel. */
+export async function listarVagasDoAutor(autorId: string): Promise<Vaga[]> {
+  return (
+    (await ler<Vaga[]>(`/vagas?autor=${encodeURIComponent(autorId)}`, "vagas")) ??
+    []
+  );
+}
+
+/** PATCH, e não PUT: só um campo muda, e a vaga continua inteira na API. */
+export async function arquivarVaga(id: string) {
+  return gravar<Vaga>("PATCH", `/vagas/${encodeURIComponent(id)}`, {
+    arquivada: true,
+  });
+}
+
+/** (aula 10 · frente 1) O caminho de volta: o mesmo PATCH, com false. */
+export async function desarquivarVaga(id: string) {
+  return gravar<Vaga>("PATCH", `/vagas/${encodeURIComponent(id)}`, {
+    arquivada: false,
+  });
+}
+
+/** (aula 10 · frente 1) As arquivadas de UMA pessoa. Sem o filtro, a API só manda as abertas. */
+export async function listarArquivadasDoAutor(
+  autorId: string
+): Promise<Vaga[]> {
+  return (
+    (await ler<Vaga[]>(
+      `/vagas?autor=${encodeURIComponent(autorId)}&arquivada=true`,
+      "vagas"
+    )) ?? []
+  );
+}
+
 /* ─── O LOGIN (na API do Leque de Vagas) ──────────────────────────────────
    Quem confere a senha é a API: o site pergunta "confere?", e nunca vê o hash. */
 
@@ -187,14 +231,7 @@ export async function guardarEmpresa(empresa: Empresa): Promise<void> {
   });
 }
 
-/* ─── FRENTES 3 E 4 (aguardando migração no desafio 09) ─────────────────── */
-
-export async function arquivarVaga(id: string): Promise<void> {
-  await prisma.vaga.update({
-    where: { id },
-    data: { arquivada: true },
-  });
-}
+/* ─── FRENTE 3 (aguardando migração no desafio) ──────────────────────────── */
 
 export function guardarCandidatura(candidatura: Candidatura): void {
   candidaturas.push(candidatura);

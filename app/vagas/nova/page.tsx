@@ -8,7 +8,8 @@ import Link from "next/link";
 import { buscarEmpresa } from "@/lib/api";
 import { usuarioAtual } from "@/lib/sessao";
 import { podePublicar } from "@/lib/permissoes";
-import FormularioDeVaga from "./formulario";
+import FormularioDeVaga from "@/components/FormularioDeVaga";
+import { criarVaga } from "./acoes";
 
 export const metadata: Metadata = {
   title: "Publicar vaga · Leque de Vagas",
@@ -44,7 +45,11 @@ export default async function PublicarVaga() {
         </strong>
         .
       </p>
-      <FormularioDeVaga />
+      <FormularioDeVaga
+        acao={criarVaga}
+        botao="Publicar vaga"
+        enviando="Publicando…"
+      />
     </section>
   );
 }

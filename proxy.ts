@@ -10,5 +10,5 @@ export default auth((pedido) => {
 });
 
 export const config = {
-  matcher: ["/vagas/nova", "/painel"],
+  matcher: ["/vagas/nova", "/vagas/:id/editar", "/painel"],
 };

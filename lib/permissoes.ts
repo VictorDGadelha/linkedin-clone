@@ -21,6 +21,16 @@ export function podePublicar(
   return quem?.papel === "empresa" && typeof quem.empresaSlug === "string";
 }
 
+/** Editar e apagar uma vaga: a MESMA regra do arquivar — só quem publicou. (aula 10)
+ *  Um nome novo para a mesma função, e não uma cópia dela: se a regra mudar,
+ *  muda nos três botões de uma vez. */
+export function podeEditarVaga(
+  quem: Quem | null,
+  vaga: { autorId: string | null }
+): boolean {
+  return podeArquivar(quem, vaga);
+}
+
 // ─── FRENTE 2 · Empresa ─────────────────────────────────────────────────
 // (Frente 2 acrescenta podeEditarEmpresa aqui)
 
@@ -28,4 +38,10 @@ export function podePublicar(
 // (Frente 3 acrescenta podeCandidatar aqui)
 
 // ─── FRENTE 4 · Busca e números ─────────────────────────────────────────
-// (Frente 4 acrescenta podeArquivar aqui)
+/** Arquivar e desarquivar: só quem publicou. Vaga sem dono ninguém mexe. */
+export function podeArquivar(
+  quem: Quem | null,
+  vaga: { autorId: string | null }
+): boolean {
+  return quem !== null && vaga.autorId === quem.id;
+}
