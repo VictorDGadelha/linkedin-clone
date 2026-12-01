@@ -137,10 +137,10 @@ export async function buscarEmpresa(slug: string): Promise<Empresa | undefined> 
 // ─── ESCRITA ───────────────────────────────────────────────────────────
 
 /**
- * O array saiu de cena. Uma palavra mudou a assinatura (async) — e o TypeScript
- * aponta sozinho cada chamada que passou a precisar de await.
+ * A vaga nasce com dono — e o dono é argumento, não campo do formulário.
+ * Um parâmetro a mais, e o TypeScript aponta cada chamada que ficou sem ele.
  */
-export async function guardarVaga(vaga: Vaga): Promise<void> {
+export async function guardarVaga(vaga: Vaga, autorId: string): Promise<void> {
   await prisma.vaga.create({
     data: {
       id: vaga.id,
@@ -152,6 +152,7 @@ export async function guardarVaga(vaga: Vaga): Promise<void> {
       local: vaga.local,
       aceitaIniciante: vaga.aceitaIniciante,
       descricao: vaga.descricao,
+      autorId,
     },
   });
 }

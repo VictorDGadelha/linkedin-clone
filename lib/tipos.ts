@@ -16,6 +16,7 @@ export type Vaga = {
   descricao: string;
   criadaEm?: Date | string;
   arquivada?: boolean;
+  autorId?: string | null;
 };
 
 export type Empresa = {

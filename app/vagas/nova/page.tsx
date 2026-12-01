@@ -1,10 +1,13 @@
 // app/vagas/nova/page.tsx
-// A página continua Server Component, e continua async: quem busca as
-// empresas para o <select> é ela. O cliente recebe a lista pronta —
-// exatamente a divisão da aula 03, sem uma linha de novidade.
+// Página Server Component (dinâmica ƒ pois lê a sessão de quem entrou).
+// A tela pergunta `podePublicar(quem)` por conveniência; a tranca real
+// mora na Server Action `criarVaga`.
 
 import type { Metadata } from "next";
-import { listarEmpresas } from "@/lib/api";
+import Link from "next/link";
+import { buscarEmpresa } from "@/lib/api";
+import { usuarioAtual } from "@/lib/sessao";
+import { podePublicar } from "@/lib/permissoes";
 import FormularioDeVaga from "./formulario";
 
 export const metadata: Metadata = {
@@ -12,16 +15,33 @@ export const metadata: Metadata = {
 };
 
 export default async function PublicarVaga() {
-  const empresas = await listarEmpresas();
+  const quem = await usuarioAtual();
+
+  if (!podePublicar(quem)) {
+    return (
+      <section className="card-conteudo pagina-nova-vaga">
+        <h1 className="titulo-nova-vaga">Publicar uma vaga</h1>
+        <p className="subtitulo-nova-vaga">
+          Só quem publica por uma empresa pode abrir vaga aqui.
+        </p>
+        <Link href="/vagas" className="link-externo">
+          ← Voltar para todas as vagas
+        </Link>
+      </section>
+    );
+  }
+
+  // A empresa é a da sessão: a página só mostra por qual se publica.
+  const empresa = await buscarEmpresa(quem.empresaSlug);
 
   return (
-    <section className="pagina-nova-vaga">
+    <section className="card-conteudo pagina-nova-vaga">
       <h1 className="titulo-nova-vaga">Publicar uma vaga</h1>
       <p className="subtitulo-nova-vaga">
-        Preencha os campos abaixo para divulgar uma oportunidade.
+        Publicando pela{" "}
+        <strong>{empresa?.nome ?? quem.empresaSlug}</strong>.
       </p>
-      <FormularioDeVaga empresas={empresas} />
+      <FormularioDeVaga />
     </section>
   );
 }
-

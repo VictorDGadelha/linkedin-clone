@@ -20,6 +20,11 @@ model Vaga {
   descricao       String
   criadaEm        DateTime @default(now())
 
+  // frente 1 (aula 07) — quem publicou. OPCIONAL: as vagas criadas antes de
+  // hoje não têm dono, e a tabela precisa continuar aceitando essas linhas.
+  autorId         String?
+  autor           Pessoa?  @relation(fields: [autorId], references: [id])
+
   // frente 4
   arquivada       Boolean  @default(false)
 }
@@ -31,4 +36,21 @@ model Empresa {
   sobre     String
   site      String
   editadaEm DateTime @updatedAt
+}
+
+// ─── aula 07 · autenticação ─────────────────────────────────
+enum Papel {
+  candidata
+  empresa
+}
+
+model Pessoa {
+  id          String  @id @default(uuid())
+  nome        String
+  email       String  @unique // é o login: dois iguais não podem existir
+  senhaHash   String          // nunca a senha: o que o bcrypt devolveu
+  papel       Papel   @default(candidata)
+  empresaSlug String?         // só quem é "empresa": por qual ela fala
+
+  vagas       Vaga[]          // frente 1 — o outro lado da relação
 }

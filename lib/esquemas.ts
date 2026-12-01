@@ -3,7 +3,8 @@ import { z } from "zod";
 // ─── FRENTE 1 ──────────────────────────────────────────────────────────
 export const EsquemaDaVaga = z.object({
   titulo:      z.string().min(5, "O título precisa de pelo menos 5 letras."),
-  empresaSlug: z.string().min(1, "Escolha a empresa."),
+  // (aula 07) O empresaSlug saiu daqui: por qual empresa se publica vem da
+  // SESSÃO. Campo fora do esquema é ignorado — mandar um no POST não adianta.
   area:        z.string().min(1, "Escolha a área."),
   senioridade: z.string().min(1, "Escolha a senioridade."),
   local:       z.string().min(1, "Diga onde é: remoto, híbrido ou a cidade."),
@@ -15,6 +16,12 @@ export const EsquemaDaVaga = z.object({
   // string vazia: não vem nada. Marcado, vale o texto "on". Por isso o
   // par .optional() + .transform(), e não z.boolean().
   aceitaIniciante: z.literal("on").optional().transform((v) => v === "on"),
+});
+
+// ─── AULA 07 · LOGIN ───────────────────────────────────────────────────
+export const EsquemaDoLogin = z.object({
+  email: z.email("Esse e-mail não parece válido."),
+  senha: z.string("Digite a senha.").min(1, "Digite a senha."),
 });
 
 // ─── FRENTE 2 ──────────────────────────────────────────────────────────

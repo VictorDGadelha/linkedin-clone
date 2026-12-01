@@ -2,22 +2,17 @@
 
 import { useActionState } from "react"; // REACT (era react-dom antes do 19)
 import { criarVaga } from "./acoes";
+import BotaoDeEnviar from "@/components/BotaoDeEnviar";
 import { ESTADO_INICIAL } from "@/lib/tipos";
-import type { Empresa } from "@/lib/tipos";
-
-// BotaoDeEnviar ainda não existe (é entrega da Frente 3).
-// Enquanto ela não chega, usamos um botão simples aqui.
-// Na aula 06, trocamos por <BotaoDeEnviar> sem mudar mais nada.
-function BotaoEnviar() {
-  return (
-    <button type="submit" className="btn-publicar">
-      Publicar vaga
-    </button>
-  );
-}
 
 const AREAS = [
   "Tecnologia",
+  "Front-end",
+  "Back-end",
+  "Full-stack",
+  "Dados",
+  "Mobile",
+  "QA",
   "Design",
   "Marketing",
   "Vendas",
@@ -29,7 +24,7 @@ const AREAS = [
 
 const SENIORIDADES = ["Estágio", "Júnior", "Pleno", "Sênior", "Especialista"];
 
-export default function FormularioDeVaga({ empresas }: { empresas: Empresa[] }) {
+export default function FormularioDeVaga() {
   // estado    → o que a ação devolveu (erros, valores, mensagem)
   // acaoDoForm → é ISTO que vai no action=, e não a criarVaga direta
   const [estado, acaoDoForm] = useActionState(criarVaga, ESTADO_INICIAL);
@@ -52,28 +47,8 @@ export default function FormularioDeVaga({ empresas }: { empresas: Empresa[] }) 
         )}
       </label>
 
-      {/* ─── EMPRESA ─── */}
-      <label className="campo">
-        <span className="campo-label">Empresa</span>
-        {/* <select>, e não campo de texto: assim ninguém digita um slug
-            que não existe. A validação no servidor continua sendo
-            necessária — mas agora ela é a rede, não a porta. */}
-        <select
-          name="empresaSlug"
-          defaultValue={estado.valores.empresaSlug ?? ""}
-          className={estado.erros.empresaSlug ? "input-erro" : ""}
-        >
-          <option value="">Escolha…</option>
-          {empresas.map((e) => (
-            <option key={e.slug} value={e.slug}>
-              {e.nome}
-            </option>
-          ))}
-        </select>
-        {estado.erros.empresaSlug && (
-          <p className="msg-erro">{estado.erros.empresaSlug}</p>
-        )}
-      </label>
+      {/* (aula 07) O campo de Empresa saiu do formulário:
+          a empresa vem da sessão de quem está publicando. */}
 
       {/* ─── ÁREA ─── */}
       <label className="campo">
@@ -153,8 +128,14 @@ export default function FormularioDeVaga({ empresas }: { empresas: Empresa[] }) 
         )}
       </label>
 
-      <BotaoEnviar />
+      {/* A recusa que não é de campo nenhum — ex: "você não pode publicar". */}
+      {estado.mensagem && (
+        <p className="msg-erro" role="alert">
+          {estado.mensagem}
+        </p>
+      )}
+
+      <BotaoDeEnviar enviando="Publicando…">Publicar vaga</BotaoDeEnviar>
     </form>
   );
 }
-
