@@ -10,25 +10,12 @@ import type {
   Vaga,
   VagaNova,
 } from "@/lib/tipos";
-import { prisma } from "@/lib/prisma";
-import fs from "fs";
-import path from "path";
 
 /* ─── O ENDEREÇO ──────────────────────────────────────────────────────────
-   A aula 04 avisou: "a URL mora aqui, e só aqui. Quando a fonte trocar — a
-   API do Spring Boot, um banco, o que for — é ESTA linha que muda". Trocou.
-   O backend agora é a API do Leque de Vagas, no endereço da equipe: o mesmo
-   para o seu localhost, para o das outras três pessoas e para o site no ar. */
+   O backend é a API do Leque de Vagas, na gaveta da equipe `linkedin-clone`:
+   o mesmo endereço para o localhost das quatro pessoas e para o site no ar. */
 const API =
   "https://aulas.umlequedetecnologia.com.br/api/leque-de-vagas/equipe/linkedin-clone";
-
-// Mantida temporariamente apenas para listarEmpresas() (Frente 2 migra no desafio 09)
-const FONTE =
-  process.env.NEXT_PUBLIC_DADOS_URL ||
-  "https://raw.githubusercontent.com/VictorDGadelha/linkedin-clone/main/dados";
-
-// Depósito temporário para a Frente 3 (migra para a API no desafio 09)
-const candidaturas: Candidatura[] = [];
 
 /* ─── LER ─────────────────────────────────────────────────────────────────
    O GET de sempre, com a etiqueta da aula 04: depois de gravar, a ação avisa
@@ -86,7 +73,7 @@ async function gravar<T>(
   };
 }
 
-/* ─── FRENTE 1 · VAGAS (na API do Leque de Vagas) ───────────────────────── */
+/* ─── FRENTE 1 · VAGAS ──────────────────────────────────────────────────── */
 
 export async function listarVagas(): Promise<Vaga[]> {
   return (await ler<Vaga[]>("/vagas", "vagas")) ?? [];
@@ -145,7 +132,7 @@ export async function listarArquivadasDoAutor(
   );
 }
 
-/* ─── O LOGIN (na API do Leque de Vagas) ──────────────────────────────────
+/* ─── O LOGIN ─────────────────────────────────────────────────────────────
    Quem confere a senha é a API: o site pergunta "confere?", e nunca vê o hash. */
 
 export async function conferirLogin(
@@ -168,71 +155,40 @@ export async function buscarPessoa(id: string): Promise<Pessoa | null> {
   return resposta.json();
 }
 
-/* ─── FRENTE 2 · EMPRESAS (aguardando migração da Frente 2 no desafio 09) ─ */
-
-async function buscarEmpresasPublicadas(): Promise<Empresa[]> {
-  try {
-    const resposta = await fetch(`${FONTE}/empresas.json`, {
-      next: { revalidate: 3600, tags: ["empresas"] },
-    });
-    if (resposta.ok) {
-      return await resposta.json();
-    }
-  } catch {
-    // Fallback local
-  }
-
-  const caminhoLocal = path.join(process.cwd(), "dados", "empresas.json");
-  if (fs.existsSync(caminhoLocal)) {
-    const conteudo = fs.readFileSync(caminhoLocal, "utf-8");
-    return JSON.parse(conteudo);
-  }
-
-  throw new Error(
-    "Não foi possível carregar as empresas nem pela URL externa nem pelo arquivo local."
-  );
-}
+/* ─── FRENTE 2 · EMPRESAS ───────────────────────────────────────────────── */
 
 export async function listarEmpresas(): Promise<Empresa[]> {
-  const publicadas = await buscarEmpresasPublicadas();
-  const editadas = await prisma.empresa.findMany();
-  const empresasDoBanco = new Map(
-    editadas.map((empresa) => [empresa.slug, empresa])
-  );
-  return publicadas.map(
-    (empresa) => empresasDoBanco.get(empresa.slug) ?? empresa
-  );
+  return (await ler<Empresa[]>("/empresas", "empresas")) ?? [];
 }
 
 export async function buscarEmpresa(
   slug: string
 ): Promise<Empresa | undefined> {
-  const editada = await prisma.empresa.findUnique({ where: { slug } });
-  if (editada) return editada;
-
-  const publicadas = await listarEmpresas();
-  return publicadas.find((empresa) => empresa.slug === slug);
+  return ler<Empresa>(`/empresas/${encodeURIComponent(slug)}`, "empresas");
 }
 
-export async function guardarEmpresa(empresa: Empresa): Promise<void> {
-  await prisma.empresa.upsert({
-    where: { slug: empresa.slug },
-    update: {
-      nome: empresa.nome,
-      sobre: empresa.sobre,
-      site: empresa.site,
-    },
-    create: {
-      slug: empresa.slug,
-      nome: empresa.nome,
-      sobre: empresa.sobre,
-      site: empresa.site,
-    },
+export async function guardarEmpresa(empresa: Empresa) {
+  return gravar<Empresa>("PUT", `/empresas/${encodeURIComponent(empresa.slug)}`, {
+    nome: empresa.nome,
+    sobre: empresa.sobre,
+    site: empresa.site,
   });
 }
 
-/* ─── FRENTE 3 (aguardando migração no desafio) ──────────────────────────── */
+/* ─── FRENTE 3 · CANDIDATURAS ───────────────────────────────────────────── */
 
-export function guardarCandidatura(candidatura: Candidatura): void {
-  candidaturas.push(candidatura);
+export async function guardarCandidatura(
+  vagaId: string,
+  candidatura: {
+    nome: string;
+    email: string;
+    habilidades: string[];
+    pessoaId?: string;
+  }
+) {
+  return gravar<Candidatura>(
+    "POST",
+    `/vagas/${encodeURIComponent(vagaId)}/candidaturas`,
+    candidatura
+  );
 }
