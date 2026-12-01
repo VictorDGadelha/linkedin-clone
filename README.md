@@ -133,3 +133,22 @@ Route (app)
 
 > **O que foi mais desafiador / principal aprendizado:**  
 > Compreender a divisão de responsabilidades entre o `app/layout.tsx` e as páginas (`app/**/page.tsx`), além de ver na prática a diferença na experiência do usuário ao navegar usando o componente `<Link>` do Next.js em comparação com a tag tradicional `<a>`.
+
+---
+
+## 🎨 O design do projeto (Aula 08)
+
+As cores moram em `app/globals.css`, no `@theme`, com nome de função (Tailwind CSS 4, sem `tailwind.config.js`). Nenhum componente escreve cor à mão: se faltar uma cor, ela vira token aqui, com os dois valores (claro e escuro) e contraste conferido pela WCAG AA.
+
+| token | para que serve | claro | escuro |
+| --- | --- | --- | --- |
+| `fundo` | o fundo da página | `#ffffff` | `#09090b` |
+| `superficie` | cartão, campo, esqueleto | `#f4f4f5` | `#18181b` |
+| `borda` | a borda que só separa | `#e4e4e7` | `#27272a` |
+| `borda-campo` | a borda que precisa ser vista (3 : 1) | `#71717a` | `#71717a` |
+| `principal` | o texto | `#18181b` | `#fafafa` |
+| `suave` | o texto secundário | `#52525b` | `#a1a1aa` |
+| `sucesso` | o "aceita iniciante", o "salvo" | `#166534` | `#bbf7d0` |
+| `sucesso-fundo` | o fundo do selo de sucesso | `#dcfce7` | `#14532d` |
+| `erro` | erro de campo, botão de perigo | `#be123c` | `#fda4af` |
+| `foco` | o anel de foco | `#6d28d9` | `#a78bfa` |

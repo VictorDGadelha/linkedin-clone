@@ -1,141 +1,83 @@
-"use client"; // useActionState é hook: exige cliente
+"use client";
 
-import { useActionState } from "react"; // REACT (era react-dom antes do 19)
+import { useActionState } from "react";
 import { criarVaga } from "./acoes";
 import BotaoDeEnviar from "@/components/BotaoDeEnviar";
+import Campo from "@/components/ui/Campo";
+import AreaDeTexto from "@/components/ui/AreaDeTexto";
 import { ESTADO_INICIAL } from "@/lib/tipos";
 
-const AREAS = [
-  "Tecnologia",
-  "Front-end",
-  "Back-end",
-  "Full-stack",
-  "Dados",
-  "Mobile",
-  "QA",
-  "Design",
-  "Marketing",
-  "Vendas",
-  "Operações",
-  "Financeiro",
-  "Jurídico",
-  "RH",
-];
-
-const SENIORIDADES = ["Estágio", "Júnior", "Pleno", "Sênior", "Especialista"];
-
 export default function FormularioDeVaga() {
-  // estado    → o que a ação devolveu (erros, valores, mensagem)
-  // acaoDoForm → é ISTO que vai no action=, e não a criarVaga direta
   const [estado, acaoDoForm] = useActionState(criarVaga, ESTADO_INICIAL);
+  const { valores, erros } = estado;
 
   return (
-    <form action={acaoDoForm} className="form-vaga">
-      {/* ─── TÍTULO ─── */}
-      <label className="campo">
-        <span className="campo-label">Título da vaga</span>
-        {/* defaultValue, e NÃO value: com Server Actions o campo volta
-            a ser não controlado. `value` sem `onChange` trava o campo. */}
-        <input
-          name="titulo"
-          placeholder="ex: Desenvolvedor Front-end Pleno"
-          defaultValue={estado.valores.titulo}
-          className={estado.erros.titulo ? "input-erro" : ""}
-        />
-        {estado.erros.titulo && (
-          <p className="msg-erro">{estado.erros.titulo}</p>
-        )}
-      </label>
+    // noValidate: quem valida é a ação. Sem ele, o navegador mostra o balão
+    // dele, em outra língua e sem o aria-describedby.
+    <form action={acaoDoForm} className="grid max-w-xl gap-4" noValidate>
+      <Campo
+        rotulo="Título"
+        name="titulo"
+        placeholder="ex: Pessoa Desenvolvedora Front-end Júnior"
+        defaultValue={valores.titulo}
+        erro={erros.titulo}
+      />
 
       {/* (aula 07) O campo de Empresa saiu do formulário:
           a empresa vem da sessão de quem está publicando. */}
 
-      {/* ─── ÁREA ─── */}
-      <label className="campo">
-        <span className="campo-label">Área</span>
-        <select
-          name="area"
-          defaultValue={estado.valores.area ?? ""}
-          className={estado.erros.area ? "input-erro" : ""}
-        >
-          <option value="">Escolha…</option>
-          {AREAS.map((a) => (
-            <option key={a} value={a}>
-              {a}
-            </option>
-          ))}
-        </select>
-        {estado.erros.area && (
-          <p className="msg-erro">{estado.erros.area}</p>
-        )}
-      </label>
+      <Campo
+        rotulo="Área"
+        name="area"
+        placeholder="ex: Front-end, Back-end, Dados, QA, Design"
+        defaultValue={valores.area}
+        erro={erros.area}
+      />
 
-      {/* ─── SENIORIDADE ─── */}
-      <label className="campo">
-        <span className="campo-label">Senioridade</span>
-        <select
-          name="senioridade"
-          defaultValue={estado.valores.senioridade ?? ""}
-          className={estado.erros.senioridade ? "input-erro" : ""}
-        >
-          <option value="">Escolha…</option>
-          {SENIORIDADES.map((s) => (
-            <option key={s} value={s}>
-              {s}
-            </option>
-          ))}
-        </select>
-        {estado.erros.senioridade && (
-          <p className="msg-erro">{estado.erros.senioridade}</p>
-        )}
-      </label>
+      <Campo
+        rotulo="Senioridade"
+        name="senioridade"
+        placeholder="ex: Estágio, Júnior, Pleno"
+        defaultValue={valores.senioridade}
+        erro={erros.senioridade}
+      />
 
-      {/* ─── LOCAL ─── */}
-      <label className="campo">
-        <span className="campo-label">Local</span>
+      <Campo
+        rotulo="Local"
+        name="local"
+        placeholder="ex: Remoto, Híbrido ou São Paulo – SP"
+        defaultValue={valores.local}
+        erro={erros.local}
+      />
+
+      <AreaDeTexto
+        rotulo="Descrição (mín. 80 caracteres)"
+        name="descricao"
+        placeholder="Descreva as responsabilidades, requisitos e benefícios da vaga…"
+        defaultValue={valores.descricao}
+        erro={erros.descricao}
+      />
+
+      {/* O <label> em volta do checkbox: clicar no texto marca a caixa. */}
+      <label className="flex w-fit cursor-pointer items-center gap-2 text-sm">
         <input
-          name="local"
-          placeholder="ex: Remoto, Híbrido ou São Paulo – SP"
-          defaultValue={estado.valores.local}
-          className={estado.erros.local ? "input-erro" : ""}
+          type="checkbox"
+          name="aceitaIniciante"
+          className="size-4 accent-principal"
         />
-        {estado.erros.local && (
-          <p className="msg-erro">{estado.erros.local}</p>
-        )}
+        Aceita quem está começando
       </label>
 
-      {/* ─── ACEITA INICIANTE ─── */}
-      <label className="campo-checkbox">
-        <input type="checkbox" name="aceitaIniciante" />
-        <span>Aceita quem está começando</span>
-      </label>
-
-      {/* ─── DESCRIÇÃO ─── */}
-      <label className="campo">
-        <span className="campo-label">
-          Descrição{" "}
-          <span className="campo-hint">(mín. 80 caracteres)</span>
-        </span>
-        <textarea
-          name="descricao"
-          rows={8}
-          placeholder="Descreva as responsabilidades, requisitos e benefícios da vaga…"
-          defaultValue={estado.valores.descricao}
-          className={estado.erros.descricao ? "input-erro" : ""}
-        />
-        {estado.erros.descricao && (
-          <p className="msg-erro">{estado.erros.descricao}</p>
-        )}
-      </label>
+      <div>
+        <BotaoDeEnviar enviando="Publicando…">Publicar vaga</BotaoDeEnviar>
+      </div>
 
       {/* A recusa que não é de campo nenhum — ex: "você não pode publicar". */}
       {estado.mensagem && (
-        <p className="msg-erro" role="alert">
+        <p role="alert" className="m-0 text-sm text-erro">
           {estado.mensagem}
         </p>
       )}
-
-      <BotaoDeEnviar enviando="Publicando…">Publicar vaga</BotaoDeEnviar>
     </form>
   );
 }

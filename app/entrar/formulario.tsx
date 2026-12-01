@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { entrar } from "./acoes";
 import BotaoDeEnviar from "@/components/BotaoDeEnviar";
+import Campo from "@/components/ui/Campo";
 import { ESTADO_INICIAL } from "@/lib/tipos";
 
 export default function FormularioDeEntrada() {
@@ -10,38 +11,31 @@ export default function FormularioDeEntrada() {
   const { valores, erros } = estado;
 
   return (
-    <form action={acaoDoForm} className="form-vaga">
-      <label className="campo">
-        <span className="campo-label">E-mail</span>
-        <input
-          name="email"
-          type="email"
-          autoComplete="username"
-          placeholder="ex: ana@exemplo.com"
-          defaultValue={valores.email}
-          className={erros.email ? "input-erro" : ""}
-        />
-        {erros.email && <p className="msg-erro">{erros.email}</p>}
-      </label>
-
-      <label className="campo">
-        <span className="campo-label">Senha</span>
-        <input
-          name="senha"
-          type="password"
-          autoComplete="current-password"
-          className={erros.senha ? "input-erro" : ""}
-        />
-        {erros.senha && <p className="msg-erro">{erros.senha}</p>}
-      </label>
-
+    <form action={acaoDoForm} className="grid max-w-sm gap-4" noValidate>
+      <Campo
+        rotulo="E-mail"
+        name="email"
+        type="email"
+        autoComplete="username"
+        placeholder="ex: ana@exemplo.com"
+        defaultValue={valores.email}
+        erro={erros.email}
+      />
+      <Campo
+        rotulo="Senha"
+        name="senha"
+        type="password"
+        autoComplete="current-password"
+        erro={erros.senha}
+      />
+      <div>
+        <BotaoDeEnviar enviando="Entrando…">Entrar</BotaoDeEnviar>
+      </div>
       {estado.mensagem && (
-        <p className="msg-erro" role="alert">
+        <p role="alert" className="m-0 text-sm text-erro">
           {estado.mensagem}
         </p>
       )}
-
-      <BotaoDeEnviar enviando="Entrando…">Entrar</BotaoDeEnviar>
     </form>
   );
 }

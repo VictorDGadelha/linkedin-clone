@@ -19,14 +19,14 @@ export default async function PublicarVaga() {
 
   if (!podePublicar(quem)) {
     return (
-      <section className="card-conteudo pagina-nova-vaga">
-        <h1 className="titulo-nova-vaga">Publicar uma vaga</h1>
-        <p className="subtitulo-nova-vaga">
+      <section>
+        <h1>Publicar uma vaga</h1>
+        <p className="text-suave">
           Só quem publica por uma empresa pode abrir vaga aqui.
         </p>
-        <Link href="/vagas" className="link-externo">
-          ← Voltar para todas as vagas
-        </Link>
+        <p>
+          <Link href="/vagas">← todas as vagas</Link>
+        </p>
       </section>
     );
   }
@@ -35,11 +35,14 @@ export default async function PublicarVaga() {
   const empresa = await buscarEmpresa(quem.empresaSlug);
 
   return (
-    <section className="card-conteudo pagina-nova-vaga">
-      <h1 className="titulo-nova-vaga">Publicar uma vaga</h1>
-      <p className="subtitulo-nova-vaga">
+    <section>
+      <h1>Publicar uma vaga</h1>
+      <p className="text-suave">
         Publicando pela{" "}
-        <strong>{empresa?.nome ?? quem.empresaSlug}</strong>.
+        <strong className="text-principal">
+          {empresa?.nome ?? quem.empresaSlug}
+        </strong>
+        .
       </p>
       <FormularioDeVaga />
     </section>

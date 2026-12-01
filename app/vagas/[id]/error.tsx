@@ -1,6 +1,7 @@
-"use client"; // Error components must be Client Components
+"use client";
 
 import { useEffect } from "react";
+import Botao from "@/components/ui/Botao";
 
 export default function ErrorBoundary({
   error,
@@ -14,18 +15,23 @@ export default function ErrorBoundary({
   }, [error]);
 
   return (
-    <div className="card-conteudo" style={{ textAlign: "center", padding: "40px 20px" }}>
-      <span className="badge" style={{ backgroundColor: "#ff4d4f", borderColor: "#ff4d4f", color: "white" }}>Erro interno</span>
-      <h2 className="titulo-secao" style={{ marginTop: "16px" }}>Algo deu errado!</h2>
-      <p style={{ color: "var(--text-muted)", marginBottom: "24px" }}>
-        Não conseguimos processar esta vaga no momento.
+    <section
+      role="alert"
+      className="rounded-xl border border-borda bg-superficie p-8 text-center"
+    >
+      <p className="mx-auto w-fit rounded-full border border-erro px-3 py-1 text-xs font-semibold text-erro">
+        Erro interno
       </p>
-      <button
-        onClick={() => reset()}
-        className="botao botao-primario"
-      >
-        Tentar Novamente
-      </button>
-    </div>
+      <h2>Algo deu errado!</h2>
+      <p className="text-suave">
+        Não conseguimos carregar esta vaga no momento.
+      </p>
+      {error.digest && (
+        <p className="font-mono text-xs text-suave">ID do erro: {error.digest}</p>
+      )}
+      <div className="mt-6">
+        <Botao onClick={() => reset()}>Tentar novamente</Botao>
+      </div>
+    </section>
   );
 }

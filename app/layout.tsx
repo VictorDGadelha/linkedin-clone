@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import Cabecalho from "@/components/Cabecalho";
-import Rodape from "@/components/Rodape";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Leque de Vagas | Desafio 01 - Next.js",
-  description: "Desafio 01 do curso de Introdução ao Next.js - NickDev. Ambiente, componentes e deploy na Vercel.",
+  title: "Leque de Vagas",
+  description: "Vagas de tecnologia para quem está migrando de carreira.",
 };
 
 export default function RootLayout({
@@ -15,10 +14,14 @@ export default function RootLayout({
 }) {
   return (
     <html lang="pt-BR">
-      <body>
+      <body className="flex min-h-screen flex-col bg-fundo text-principal antialiased">
         <Cabecalho />
-        <main className="conteudo-principal">{children}</main>
-        <Rodape />
+        <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">
+          {children}
+        </main>
+        <footer className="border-t border-borda px-4 py-4 text-center text-sm text-suave">
+          Leque de Vagas · 2026
+        </footer>
       </body>
     </html>
   );

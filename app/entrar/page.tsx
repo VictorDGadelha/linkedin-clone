@@ -7,9 +7,9 @@ export const metadata: Metadata = {
 
 export default function Entrar() {
   return (
-    <section className="card-conteudo pagina-nova-vaga">
-      <h1 className="titulo-nova-vaga">Entrar</h1>
-      <p className="subtitulo-nova-vaga">
+    <section>
+      <h1>Entrar</h1>
+      <p className="text-suave">
         Acesse sua conta para publicar vagas ou acompanhar suas candidaturas.
       </p>
       <FormularioDeEntrada />

@@ -1,17 +1,16 @@
-export default function VagasLoading() {
+/* Aparece enquanto a rota de vagas está sendo preparada. Quatro caixas da
+   altura de um cartão (72px), pulsando só para quem não pediu menos
+   movimento. aria-hidden: é desenho, e o leitor de tela não precisa ouvir
+   "lista, quatro itens" vazios. */
+export default function Loading() {
   return (
-    <section className="card-conteudo">
-      <h1 className="titulo-secao" style={{ marginBottom: '16px' }}>Carregando Vagas...</h1>
-      <div className="grid-destaques">
-        {/* Skeleton items */}
-        {[1, 2, 3].map(i => (
-          <div key={i} className="card-item" style={{ opacity: 0.6, animation: 'pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite' }}>
-            <div style={{ height: '24px', backgroundColor: 'var(--border)', borderRadius: '4px', marginBottom: '12px', width: '80%' }}></div>
-            <div style={{ height: '16px', backgroundColor: 'var(--border)', borderRadius: '4px', marginBottom: '8px', width: '50%' }}></div>
-            <div style={{ height: '16px', backgroundColor: 'var(--border)', borderRadius: '4px', width: '60%' }}></div>
-          </div>
-        ))}
-      </div>
-    </section>
+    <ul className="grid gap-3 sm:grid-cols-2" aria-hidden="true">
+      {[1, 2, 3, 4].map((n) => (
+        <li
+          key={n}
+          className="h-18 rounded-xl bg-superficie motion-safe:animate-pulse"
+        />
+      ))}
+    </ul>
   );
 }

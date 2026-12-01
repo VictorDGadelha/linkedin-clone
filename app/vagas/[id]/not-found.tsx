@@ -2,14 +2,19 @@ import Link from "next/link";
 
 export default function VagaNotFound() {
   return (
-    <div className="card-conteudo" style={{ textAlign: "center", padding: "40px 20px" }}>
-      <h2 className="titulo-principal">404 - Vaga não encontrada</h2>
-      <p style={{ color: "var(--text-muted)", marginBottom: "32px", fontSize: "1.1rem" }}>
+    <section className="rounded-xl border border-borda bg-superficie p-8 text-center">
+      <h1>404 · Vaga não encontrada</h1>
+      <p className="text-suave">
         Desculpe, a vaga que você tentou acessar não existe ou já foi preenchida.
       </p>
-      <Link href="/vagas" className="botao botao-primario">
-        Ver todas as vagas
-      </Link>
-    </div>
+      <p className="mt-6">
+        <Link
+          href="/vagas"
+          className="inline-flex rounded-lg bg-principal px-4 py-2 font-medium text-fundo no-underline hover:opacity-90"
+        >
+          Ver todas as vagas
+        </Link>
+      </p>
+    </section>
   );
 }

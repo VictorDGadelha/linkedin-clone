@@ -1,14 +1,15 @@
+/* A REGRA continua a da aula 04: o esqueleto tem MAIS OU MENOS a altura do
+   conteúdo real. O que mudou é o pulso: motion-safe: só anima para quem não
+   pediu ao sistema menos movimento. */
+const BARRA = "rounded-md bg-superficie motion-safe:animate-pulse";
+
 export default function Carregando() {
   return (
-    // A REGRA: o esqueleto tem MAIS OU MENOS a altura do conteúdo real.
-    // Um "Carregando..." de uma linha no lugar de um bloco de 300px faz a
-    // página inteira pular quando o dado chega — e o dedo de quem já ia
-    // clicar acerta outra coisa.
-    <div className="esqueleto" aria-busy="true">
-      <div className="barra titulo" />
-      <div className="barra" />
-      <div className="barra" />
-      <div className="barra curta" />
+    <div className="grid gap-2.5" aria-busy="true">
+      <div className={`${BARRA} h-7.5 max-w-[60%]`} />
+      <div className={`${BARRA} h-4`} />
+      <div className={`${BARRA} h-4`} />
+      <div className={`${BARRA} h-4 max-w-[35%]`} />
     </div>
   );
 }
