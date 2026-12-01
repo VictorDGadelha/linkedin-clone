@@ -1,19 +1,14 @@
 import { cache } from "react";
 import { auth } from "@/auth";
-import { prisma } from "@/lib/prisma";
+import { buscarPessoa } from "@/lib/api";
 
-/* QUEM ESTÁ AÍ? O cookie diz o id; o banco diz o resto. O `cache` do React faz
-   a consulta rodar UMA vez por pedido, por mais que perguntem. */
+/* QUEM ESTÁ AÍ? O crachá diz o id; a API diz o resto. O `cache` do React faz
+   a pergunta UMA vez por pedido, por mais que perguntem. */
 export const usuarioAtual = cache(async () => {
   const sessao = await auth();
   const id = sessao?.user?.id;
   if (!id) return null;
-
-  // `select`: a senhaHash nunca sai deste arquivo, nem por engano.
-  return prisma.pessoa.findUnique({
-    where: { id },
-    select: { id: true, nome: true, email: true, papel: true, empresaSlug: true },
-  });
+  return buscarPessoa(id);
 });
 
 /** O que o `usuarioAtual()` devolve quando alguém entrou. */

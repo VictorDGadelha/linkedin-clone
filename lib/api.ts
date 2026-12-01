@@ -1,49 +1,131 @@
 // lib/api.ts
 // FRENTE 1 · Camada centralizada de acesso a dados da aplicação.
-// Este é o ÚNICO arquivo do projeto que conhece a origem dos dados externos
-// e que fala diretamente com o Prisma para as vagas da aplicação.
+// Este é o ÚNICO arquivo do projeto que conhece o endereço da API do Leque de Vagas.
 // As outras três frentes apenas importam e chamam estas funções.
 
-import type { Vaga, Empresa, Candidatura } from "@/lib/tipos";
+import type {
+  Candidatura,
+  Empresa,
+  Pessoa,
+  Vaga,
+  VagaNova,
+} from "@/lib/tipos";
 import { prisma } from "@/lib/prisma";
 import fs from "fs";
 import path from "path";
 
-// URL base da fonte externa de dados (GitHub raw da equipe)
+/* ─── O ENDEREÇO ──────────────────────────────────────────────────────────
+   A aula 04 avisou: "a URL mora aqui, e só aqui. Quando a fonte trocar — a
+   API do Spring Boot, um banco, o que for — é ESTA linha que muda". Trocou.
+   O backend agora é a API do Leque de Vagas, no endereço da equipe: o mesmo
+   para o seu localhost, para o das outras três pessoas e para o site no ar. */
+const API =
+  "https://aulas.umlequedetecnologia.com.br/api/leque-de-vagas/equipe/linkedin-clone";
+
+// Mantida temporariamente apenas para listarEmpresas() (Frente 2 migra no desafio 09)
 const FONTE =
   process.env.NEXT_PUBLIC_DADOS_URL ||
   "https://raw.githubusercontent.com/VictorDGadelha/linkedin-clone/main/dados";
 
-// Depósitos temporários para frentes que ainda não migraram para o banco nesta semana
+// Depósito temporário para a Frente 3 (migra para a API no desafio 09)
 const candidaturas: Candidatura[] = [];
 
-// ─── LEITURA — privadas ─────────────────────────────────────────────────
-// Vagas: revalidação a cada 60 segundos (novas oportunidades precisam aparecer rápido)
-async function buscarVagasPublicadas(): Promise<Vaga[]> {
-  try {
-    const resposta = await fetch(`${FONTE}/vagas.json`, {
-      next: { revalidate: 60, tags: ["vagas"] },
-    });
-    if (resposta.ok) {
-      return await resposta.json();
-    }
-  } catch {
-    // Fallback executado em ambiente offline ou antes do merge da branch no GitHub
+/* ─── LER ─────────────────────────────────────────────────────────────────
+   O GET de sempre, com a etiqueta da aula 04: depois de gravar, a ação avisa
+   a etiqueta, e toda página que leu aquele dado fica sabendo. 404 não é
+   falha: é "não existe", e quem decide o que fazer é a página. */
+async function ler<T>(
+  caminho: string,
+  etiqueta: string
+): Promise<T | undefined> {
+  const resposta = await fetch(`${API}${caminho}`, {
+    next: { revalidate: 60, tags: [etiqueta] },
+  });
+  if (resposta.status === 404) return undefined;
+  if (!resposta.ok) {
+    throw new Error(`GET ${caminho} respondeu ${resposta.status}`);
   }
-
-  // Fallback local seguro para o build e execução local
-  const caminhoLocal = path.join(process.cwd(), "dados", "vagas.json");
-  if (fs.existsSync(caminhoLocal)) {
-    const conteudo = fs.readFileSync(caminhoLocal, "utf-8");
-    return JSON.parse(conteudo);
-  }
-
-  throw new Error(
-    "Não foi possível carregar as vagas nem pela URL externa nem pelo arquivo local."
-  );
+  return resposta.json();
 }
 
-// Empresas: revalidação a cada 3600 segundos (1 hora - dados institucionais mudam raramente)
+/* ─── GRAVAR ──────────────────────────────────────────────────────────────
+   POST, PUT, PATCH e DELETE. Recusa da API (422, 409, 401) não é exceção: é
+   conversa, e volta para o formulário — os campos vêm no mesmo formato do
+   `erros` do Estado. Exceção é a API fora do ar (5xx): essa vai para o
+   error.tsx. */
+export type Gravou<T> =
+  | { ok: true; dado: T }
+  | {
+      ok: false;
+      status: number;
+      erros: Record<string, string>;
+      mensagem: string;
+    };
+
+async function gravar<T>(
+  metodo: string,
+  caminho: string,
+  corpo?: unknown
+): Promise<Gravou<T>> {
+  const resposta = await fetch(`${API}${caminho}`, {
+    method: metodo,
+    headers: { "Content-Type": "application/json" },
+    body: corpo === undefined ? undefined : JSON.stringify(corpo),
+  });
+  if (resposta.status >= 500) {
+    throw new Error(`${metodo} ${caminho} respondeu ${resposta.status}`);
+  }
+  if (resposta.status === 204) return { ok: true, dado: null as T };
+  const lido = await resposta.json();
+  if (resposta.ok) return { ok: true, dado: lido };
+  return {
+    ok: false,
+    status: resposta.status,
+    erros: lido.campos ?? {},
+    mensagem: lido.erro,
+  };
+}
+
+/* ─── FRENTE 1 · VAGAS (na API do Leque de Vagas) ───────────────────────── */
+
+export async function listarVagas(): Promise<Vaga[]> {
+  return (await ler<Vaga[]>("/vagas", "vagas")) ?? [];
+}
+
+export async function buscarVaga(id: string): Promise<Vaga | undefined> {
+  return ler<Vaga>(`/vagas/${encodeURIComponent(id)}`, "vagas");
+}
+
+/** Quem dá o id, a data e o nome da empresa é a API: por isso ela devolve a vaga criada. */
+export async function guardarVaga(vaga: VagaNova, autorId: string) {
+  return gravar<Vaga>("POST", "/vagas", { ...vaga, autorId });
+}
+
+/* ─── O LOGIN (na API do Leque de Vagas) ──────────────────────────────────
+   Quem confere a senha é a API: o site pergunta "confere?", e nunca vê o hash. */
+
+export async function conferirLogin(
+  email: string,
+  senha: string
+): Promise<Pessoa | null> {
+  const gravou = await gravar<Pessoa>("POST", "/sessoes", { email, senha });
+  return gravou.ok ? gravou.dado : null;
+}
+
+/** Sem cache: o papel de alguém pode mudar, e o painel precisa saber no próximo clique. */
+export async function buscarPessoa(id: string): Promise<Pessoa | null> {
+  const resposta = await fetch(`${API}/pessoas/${encodeURIComponent(id)}`, {
+    cache: "no-store",
+  });
+  if (resposta.status === 404) return null;
+  if (!resposta.ok) {
+    throw new Error(`GET /pessoas/${id} respondeu ${resposta.status}`);
+  }
+  return resposta.json();
+}
+
+/* ─── FRENTE 2 · EMPRESAS (aguardando migração da Frente 2 no desafio 09) ─ */
+
 async function buscarEmpresasPublicadas(): Promise<Empresa[]> {
   try {
     const resposta = await fetch(`${FONTE}/empresas.json`, {
@@ -53,7 +135,7 @@ async function buscarEmpresasPublicadas(): Promise<Empresa[]> {
       return await resposta.json();
     }
   } catch {
-    // Fallback executado em ambiente offline ou antes do merge da branch no GitHub
+    // Fallback local
   }
 
   const caminhoLocal = path.join(process.cwd(), "dados", "empresas.json");
@@ -67,112 +149,30 @@ async function buscarEmpresasPublicadas(): Promise<Empresa[]> {
   );
 }
 
-// ─── LEITURA — públicas ─────────────────────────────────────────────────
-
-/**
- * O NOME NÃO MUDA. Toda página do projeto chama esta função desde a aula
- * 04 — a listagem, o detalhe, o generateStaticParams, os números.
- * Agora junta as vagas gravadas no SQLite com as vagas públicas.
- */
-export async function listarVagas(): Promise<Vaga[]> {
-  const publicadas = await buscarVagasPublicadas();
-
-  const criadas = await prisma.vaga.findMany({
-    where: { arquivada: false }, // frente 4
-    orderBy: { criadaEm: "desc" },
-  });
-
-  return [...criadas, ...publicadas];
-}
-
-/**
- * Busca uma vaga específica por ID.
- * O Next.js agrupa requisições idênticas via Request Memoization, evitando buscas duplicadas.
- */
-export async function buscarVaga(id: string): Promise<Vaga | undefined> {
-  // Tenta buscar no banco primeiro
-  const doBanco = await prisma.vaga.findUnique({
-    where: { id },
-  });
-  if (doBanco && !doBanco.arquivada) {
-    return doBanco;
-  }
-
-  // Senão, procura nas vagas publicadas
-  const vagas = await listarVagas();
-  return vagas.find((vaga) => String(vaga.id) === String(id));
-}
-
-/**
- * Mesma ideia do lado das empresas: a frente 2 depende desta para que
- * guardarEmpresa grave num Map/banco que esta função lê.
- */
 export async function listarEmpresas(): Promise<Empresa[]> {
   const publicadas = await buscarEmpresasPublicadas();
-
   const editadas = await prisma.empresa.findMany();
-
-  const empresasDoBanco = new Map(editadas.map((empresa) => [empresa.slug, empresa]),);
-
-  return publicadas.map((empresa) => empresasDoBanco.get(empresa.slug) ?? empresa,);
+  const empresasDoBanco = new Map(
+    editadas.map((empresa) => [empresa.slug, empresa])
+  );
+  return publicadas.map(
+    (empresa) => empresasDoBanco.get(empresa.slug) ?? empresa
+  );
 }
 
-
-/**
- * Busca uma empresa específica pelo seu slug.
- */
-
-export async function buscarEmpresa(slug: string): Promise<Empresa | undefined> {
-  const editada = await prisma.empresa.findUnique({where: { slug },});
-
-  if (editada) {
-    return editada;
-  }
+export async function buscarEmpresa(
+  slug: string
+): Promise<Empresa | undefined> {
+  const editada = await prisma.empresa.findUnique({ where: { slug } });
+  if (editada) return editada;
 
   const publicadas = await listarEmpresas();
-
   return publicadas.find((empresa) => empresa.slug === slug);
-}
-
-// ─── ESCRITA ───────────────────────────────────────────────────────────
-
-/**
- * A vaga nasce com dono — e o dono é argumento, não campo do formulário.
- * Um parâmetro a mais, e o TypeScript aponta cada chamada que ficou sem ele.
- */
-export async function guardarVaga(vaga: Vaga, autorId: string): Promise<void> {
-  await prisma.vaga.create({
-    data: {
-      id: vaga.id,
-      titulo: vaga.titulo,
-      empresa: vaga.empresa,
-      empresaSlug: vaga.empresaSlug,
-      area: vaga.area,
-      senioridade: vaga.senioridade,
-      local: vaga.local,
-      aceitaIniciante: vaga.aceitaIniciante,
-      descricao: vaga.descricao,
-      autorId,
-    },
-  });
-}
-
-export async function arquivarVaga(id: string): Promise<void> {
-  await prisma.vaga.update({
-    where: { id },
-    data: { arquivada: true },
-  });
-}
-
-export function guardarCandidatura(candidatura: Candidatura): void {
-  candidaturas.push(candidatura);
 }
 
 export async function guardarEmpresa(empresa: Empresa): Promise<void> {
   await prisma.empresa.upsert({
-    where: {
-      slug: empresa.slug,
-    },
+    where: { slug: empresa.slug },
     update: {
       nome: empresa.nome,
       sobre: empresa.sobre,
@@ -184,4 +184,18 @@ export async function guardarEmpresa(empresa: Empresa): Promise<void> {
       sobre: empresa.sobre,
       site: empresa.site,
     },
-  });}
+  });
+}
+
+/* ─── FRENTES 3 E 4 (aguardando migração no desafio 09) ─────────────────── */
+
+export async function arquivarVaga(id: string): Promise<void> {
+  await prisma.vaga.update({
+    where: { id },
+    data: { arquivada: true },
+  });
+}
+
+export function guardarCandidatura(candidatura: Candidatura): void {
+  candidaturas.push(candidatura);
+}

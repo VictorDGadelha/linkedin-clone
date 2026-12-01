@@ -152,3 +152,12 @@ As cores moram em `app/globals.css`, no `@theme`, com nome de função (Tailwind
 | `sucesso-fundo` | o fundo do selo de sucesso | `#dcfce7` | `#14532d` |
 | `erro` | erro de campo, botão de perigo | `#be123c` | `#fda4af` |
 | `foco` | o anel de foco | `#6d28d9` | `#a78bfa` |
+
+---
+
+## 🌐 Backend na API do Leque de Vagas (Aula 09)
+
+- **Nome da equipe na API:** `linkedin-clone`
+- **Base da API:** `https://aulas.umlequedetecnologia.com.br/api/leque-de-vagas/equipe/linkedin-clone`
+- **Documentação interativa (Swagger):** https://aulas.umlequedetecnologia.com.br/api/leque-de-vagas/docs
+- **Importação dos dados da equipe (`POST /importar`):** importadas as 12 vagas de `dados/vagas.json` e as empresas de `dados/empresas.json` (`{"vagas": 12, "empresas": 9}`).

@@ -1,7 +1,6 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import bcrypt from "bcryptjs";
-import { prisma } from "@/lib/prisma";
+import { conferirLogin } from "@/lib/api";
 import { EsquemaDoLogin } from "@/lib/esquemas";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -17,14 +16,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const analise = EsquemaDoLogin.safeParse(credenciais);
         if (!analise.success) return null;
 
-        const pessoa = await prisma.pessoa.findUnique({
-          where: { email: analise.data.email },
-        });
+        // (aula 09) Quem confere agora é a API. O bcrypt e o prisma saíram daqui.
+        const pessoa = await conferirLogin(
+          analise.data.email,
+          analise.data.senha
+        );
         if (!pessoa) return null;
-
-        // compare, e nunca ===: o banco guarda o hash, não a senha.
-        const confere = await bcrypt.compare(analise.data.senha, pessoa.senhaHash);
-        if (!confere) return null;
 
         return { id: pessoa.id };
       },
@@ -32,7 +29,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ],
 
   callbacks: {
-    // O crachá diz QUEM é: o id, e só. O que a pessoa PODE mora no banco.
+    // O crachá diz QUEM é: o id, e só. O que a pessoa PODE mora no backend.
     jwt({ token, user }) {
       if (user) return { sub: user.id }; // `user` só existe no momento do login
       return token;
