@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Filtros from "./Filtros";
-import CardDeVaga from "./CardDeVaga"; 
-import { Vaga } from "../data/vagas";
+import CardDeVaga from "./CardDeVaga";
+import type { Vaga } from "@/lib/tipos";
 
 export default function MuralDeVagas({ vagas }: { vagas: Vaga[] }) {
   const [busca, setBusca] = useState("");
@@ -36,10 +36,10 @@ export default function MuralDeVagas({ vagas }: { vagas: Vaga[] }) {
       </div>
 
       {visiveis.length === 0 ? (
-        <p style={{ color: 'red' }}>Nenhuma vaga encontrada para esta busca.</p>
+        <p className="text-erro">Nenhuma vaga encontrada para esta busca.</p>
       ) : (
-        <ul style={{ display: 'flex', flexDirection: 'column', gap: '16px', padding: 0 }}>
-          {visiveis.map(vaga => (
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {visiveis.map((vaga) => (
             <CardDeVaga key={vaga.id} vaga={vaga} />
           ))}
         </ul>

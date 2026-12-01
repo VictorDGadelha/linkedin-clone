@@ -22,30 +22,36 @@ export default async function Painel() {
     : undefined;
 
   return (
-    <section className="card-conteudo">
-      <h1 className="titulo-secao">Olá, {quem.nome}</h1>
+    <section>
+      <h1>Olá, {quem.nome}</h1>
 
-      <p style={{ color: "var(--text-muted)", marginBottom: "24px" }}>
+      <p className="text-sm text-suave">
         {quem.papel === "empresa" ? (
           <>
             Você publica pela{" "}
-            <strong>{empresa?.nome ?? quem.empresaSlug}</strong>.{" "}
-            <Link href="/vagas/nova" className="link-externo">
-              Publicar nova vaga
+            <strong className="text-principal">
+              {empresa?.nome ?? quem.empresaSlug}
+            </strong>{" "}
+            ·{" "}
+            <Link href="/vagas/nova" className="text-principal">
+              publicar vaga
             </Link>
           </>
         ) : (
           <>
-            Você está aqui como <strong>candidata</strong>.{" "}
-            <Link href="/vagas" className="link-externo">
-              Ver vagas abertas
+            Você está aqui como{" "}
+            <strong className="text-principal">candidata</strong> ·{" "}
+            <Link href="/vagas" className="text-principal">
+              ver vagas abertas
             </Link>
           </>
         )}
       </p>
 
-      <form action={sair}>
-        <BotaoDeEnviar enviando="Saindo…">Sair</BotaoDeEnviar>
+      <form action={sair} className="mt-8">
+        <BotaoDeEnviar variante="secundario" enviando="Saindo…">
+          Sair
+        </BotaoDeEnviar>
       </form>
     </section>
   );

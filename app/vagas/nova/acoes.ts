@@ -1,26 +1,21 @@
 "use server"; // PRIMEIRA linha do arquivo. Antes de qualquer import.
 
-import { revalidatePath } from "next/cache";
+import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { guardarVaga } from "@/lib/api";
 import { EsquemaDaVaga } from "@/lib/esquemas";
 import { porCampo, valoresDe } from "@/lib/formulario";
-import { guardarVaga, buscarEmpresa } from "@/lib/api";
-import { usuarioAtual } from "@/lib/sessao";
 import { podePublicar } from "@/lib/permissoes";
-import type { Estado, Vaga } from "@/lib/tipos";
+import { usuarioAtual } from "@/lib/sessao";
+import type { Estado } from "@/lib/tipos";
 
-// DOIS parâmetros. Com useActionState o Next chama a ação com o estado
-// anterior na frente — quem declara só (dados: FormData) recebe o ESTADO
-// no lugar do formulário, e todo campo vira undefined sem nenhum erro.
 export async function criarVaga(
   estadoAnterior: Estado,
   dados: FormData
 ): Promise<Estado> {
   const valores = valoresDe(dados);
 
-  // 0. QUEM ESTÁ CHAMANDO? Antes de validar um campo sequer. A tela que
-  //    mandou este POST pode ter sido desenhada para outra pessoa — ou nem
-  //    ter existido. O que vale é o cookie que chegou AGORA, com o pedido.
+  // 0. QUEM ESTÁ CHAMANDO? (aula 07)
   const quem = await usuarioAtual();
   if (!podePublicar(quem)) {
     return {
@@ -31,44 +26,33 @@ export async function criarVaga(
     };
   }
 
-  // 1. DESCONFIE. Nada do que chegou aqui passou pelo seu formulário: este
-  //    POST pode ter sido montado na mão, sem HTML nenhum no meio.
+  // 1. DESCONFIE — o safeParse de sempre.
   const analise = EsquemaDaVaga.safeParse(Object.fromEntries(dados));
-
   if (!analise.success) {
     return { ok: false, erros: porCampo(analise.error), valores };
   }
 
-  // 2. POR QUAL EMPRESA? Pela da SESSÃO. O formulário não escolhe mais: um
-  //    <select> escolheria por qualquer uma — e o `podePublicar` lá em cima
-  //    já garantiu ao TypeScript que `quem.empresaSlug` é string.
-  const empresa = await buscarEmpresa(quem.empresaSlug);
-  if (!empresa) {
+  // 2. FAÇA O TRABALHO, agora na API. O id, a data e o nome da empresa, quem
+  //    dá é ela; por qual empresa se publica continua vindo da sessão (aula 07).
+  const gravou = await guardarVaga(
+    { ...analise.data, empresaSlug: quem.empresaSlug },
+    quem.id
+  );
+
+  // 3. A API RECUSOU? É conversa: os campos dela voltam para o formulário.
+  if (!gravou.ok) {
     return {
       ok: false,
-      erros: {},
+      erros: gravou.erros,
       valores,
-      mensagem: "Sua empresa não está cadastrada.",
+      mensagem: gravou.mensagem,
     };
   }
 
-  // 3. FAÇA O TRABALHO. O id nasce AQUI, no servidor, e o DONO é quem está
-  //    na sessão — nunca vindo do formulário.
-  const vaga: Vaga = {
-    ...analise.data,
-    id: crypto.randomUUID(),
-    empresa: empresa.nome,
-    empresaSlug: empresa.slug,
-  };
-  await guardarVaga(vaga, quem.id);
+  // 4. AVISE O CACHE pela etiqueta: toda página que leu "vagas" — o mural, a
+  //    empresa, o início — busca de novo na próxima visita.
+  updateTag("vagas");
 
-  // 4. AVISE O CACHE. Sem esta linha a vaga existe e a listagem não
-  //    mostra — porque na aula 04 vocês mandaram, por escrito, que ela
-  //    não fosse buscar de novo antes de 60 segundos.
-  revalidatePath("/vagas");
-
-  // 5. SAIA. O redirect é a ÚLTIMA linha, e fora de qualquer try/catch —
-  //    ele funciona lançando um erro de controle que o Next intercepta, e
-  //    um catch em volta engole o redirecionamento em silêncio.
-  redirect(`/vagas/${vaga.id}`);
+  // 5. SAIA — para o endereço que a API deu.
+  redirect(`/vagas/${gravou.dado.id}`);
 }

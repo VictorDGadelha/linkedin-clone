@@ -1,9 +1,6 @@
 // lib/tipos.ts
 // Centralização dos contratos de dados do projeto.
-// Este arquivo guarda apenas os tipos (sem dados embutidos), permitindo que a aplicação
-// receba informações de fontes externas (JSON, API externa ou banco de dados).
 
-// Vaga - Empresa
 export type Vaga = {
   id: string;
   titulo: string;
@@ -14,9 +11,31 @@ export type Vaga = {
   local: string;
   aceitaIniciante: boolean;
   descricao: string;
-  criadaEm?: Date | string;
-  arquivada?: boolean;
-  autorId?: string | null;
+  // (aula 09) os três campos que a API dá, e o formulário nunca manda
+  publicadaEm: string;
+  arquivada: boolean;
+  autorId: string | null;
+};
+
+/** (aula 09) O que o formulário manda para publicar. O resto, a API dá. */
+export type VagaNova = Pick<
+  Vaga,
+  | "titulo"
+  | "empresaSlug"
+  | "area"
+  | "senioridade"
+  | "local"
+  | "aceitaIniciante"
+  | "descricao"
+>;
+
+/** (aula 09) Como a API devolve uma pessoa: sem a senha, nem o hash. */
+export type Pessoa = {
+  id: string;
+  nome: string;
+  email: string;
+  papel: "candidata" | "empresa";
+  empresaSlug: string | null;
 };
 
 export type Empresa = {
@@ -26,7 +45,7 @@ export type Empresa = {
   site: string;
 };
 
-// Formulário - Candidatura
+// Formulário — estado padronizado para todas as Server Actions
 export type Estado = {
   ok: boolean;
   erros: Record<string, string>;    // campo → mensagem. UMA por campo.
@@ -34,13 +53,8 @@ export type Estado = {
   mensagem?: string;                 // recado geral: sucesso, ou falha que não é de campo
 };
 
-// O estado antes de qualquer envio. Uma constante só, exportada, porque
-// um objeto literal criado dentro do componente muda de identidade a
-// cada render sem precisar.
 export const ESTADO_INICIAL: Estado = { ok: false, erros: {}, valores: {} };
 
-// A frente 3 precisa deste. Ele não existia porque, até ontem, a
-// candidatura nunca saía do navegador de quem preencheu.
 export type Candidatura = {
   id: string;
   vagaId: string;

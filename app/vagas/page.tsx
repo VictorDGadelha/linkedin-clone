@@ -9,14 +9,10 @@ export const metadata = {
 export default async function ListaDeVagas() {
   const vagas = await listarVagas();
 
-  console.log("[servidor] montando a listagem");
-
   return (
-    <section className="card-conteudo">
-      <h1 className="titulo-secao" style={{ marginBottom: "20px" }}>
-        Vagas Abertas
-      </h1>
+    <div>
+      <h1>Vagas</h1>
       <MuralDeVagas vagas={vagas} />
-    </section>
+    </div>
   );
 }

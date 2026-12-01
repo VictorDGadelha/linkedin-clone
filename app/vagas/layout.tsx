@@ -5,20 +5,20 @@ export const metadata: Metadata = {
   description: "Explore oportunidades na área de tecnologia.",
 };
 
-export default function VagasLayout({
+// Sem <html> e sem <body>: só o layout da RAIZ tem essas duas tags.
+// Layout aninhado devolve só um pedaço de tela.
+export default function LayoutVagas({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
-    <div className="vagas-layout">
-      <header className="vagas-header">
-        <h2>🚀 Mural de Oportunidades</h2>
-        <p className="text-subtle">Encontre a sua próxima oportunidade em tech.</p>
-      </header>
-      <div className="vagas-conteudo">
-        {children}
-      </div>
-    </div>
+    <section>
+      {/* Era cor fixa para fundo escuro: com text-suave, passa no contraste nos dois temas. */}
+      <p className="mt-0 text-xs font-medium tracking-wider text-suave uppercase">
+        Vagas abertas
+      </p>
+      {children}
+    </section>
   );
 }
