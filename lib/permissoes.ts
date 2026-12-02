@@ -35,7 +35,12 @@ export function podeEditarVaga(
 // (Frente 2 acrescenta podeEditarEmpresa aqui)
 
 // ─── FRENTE 3 · Pessoa e candidatura ────────────────────────────────────
-// (Frente 3 acrescenta podeCandidatar aqui)
+/** Candidatar-se: somente pessoas com papel de candidata. */
+export function podeCandidatar(
+  quem: Quem | null
+): quem is Quem & { papel: "candidata" } {
+  return quem?.papel === "candidata";
+}
 
 // ─── FRENTE 4 · Busca e números ─────────────────────────────────────────
 /** Arquivar e desarquivar: só quem publicou. Vaga sem dono ninguém mexe. */

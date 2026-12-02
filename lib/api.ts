@@ -2,6 +2,7 @@
 // FRENTE 1 · Camada centralizada de acesso a dados da aplicação.
 // Este é o ÚNICO arquivo do projeto que conhece o endereço da API do Leque de Vagas.
 // As outras três frentes apenas importam e chamam estas funções.
+import type { CandidaturaComVaga } from "@/lib/tipos";
 
 import type {
   Candidatura,
@@ -176,19 +177,25 @@ export async function guardarEmpresa(empresa: Empresa) {
 }
 
 /* ─── FRENTE 3 · CANDIDATURAS ───────────────────────────────────────────── */
+export async function guardarPessoa(pessoa: { nome: string; email: string; senha: string }) {
+  return gravar<Pessoa>("POST", "/pessoas", pessoa);
+}
 
 export async function guardarCandidatura(
   vagaId: string,
-  candidatura: {
-    nome: string;
-    email: string;
-    habilidades: string[];
-    pessoaId?: string;
-  }
+  candidatura: { nome: string; email: string; habilidades: string[]; pessoaId: string },
 ) {
-  return gravar<Candidatura>(
-    "POST",
-    `/vagas/${encodeURIComponent(vagaId)}/candidaturas`,
-    candidatura
-  );
+  return gravar<Candidatura>("POST", `/vagas/${encodeURIComponent(vagaId)}/candidaturas`, candidatura);
 }
+
+/** As candidaturas de UMA pessoa, cada uma com o título e a empresa da vaga. */
+export async function listarCandidaturasDe(pessoaId: string): Promise<CandidaturaComVaga[]> {
+  return (await ler<CandidaturaComVaga[]>(`/pessoas/${encodeURIComponent(pessoaId)}/candidaturas`, "candidaturas")) ?? [];
+}
+
+/** Quantas candidaturas uma vaga tem. */
+export async function contarCandidaturas(vagaId: string): Promise<number> {
+  const lista = await ler<Candidatura[]>(`/vagas/${encodeURIComponent(vagaId)}/candidaturas`, "candidaturas");
+  return lista?.length ?? 0;
+}
+

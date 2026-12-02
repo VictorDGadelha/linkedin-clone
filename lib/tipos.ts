@@ -58,8 +58,14 @@ export const ESTADO_INICIAL: Estado = { ok: false, erros: {}, valores: {} };
 export type Candidatura = {
   id: string;
   vagaId: string;
+  pessoaId: string | null;
   nome: string;
   email: string;
   habilidades: string[];
-  enviadaEm: string;
+  enviadaEm: string; // texto ISO, e não Date: é assim que chega pelo JSON
+};
+
+/** O que GET /pessoas/{id}/candidaturas devolve: a candidatura e um resumo da vaga. */
+export type CandidaturaComVaga = Candidatura & {
+  vaga: { id: string; titulo: string; empresa: string } | null;
 };

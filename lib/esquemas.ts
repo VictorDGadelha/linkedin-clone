@@ -39,9 +39,17 @@ export const EsquemaDaEmpresa = z.object({
 
 // ─── FRENTE 3 ──────────────────────────────────────────────────────────
 export const EsquemaDaCandidatura = z.object({
-  vagaId: z.string().min(1),
-  nome:   z.string().min(3, "Diga o seu nome completo."),
-  email:  z.string().email("Esse e-mail não parece válido."),
+  vagaId: z.string("Vaga não informada.").min(1, "Vaga não informada."),
+  // (aula 07) nome e e-mail saíram: quem se candidata é quem está na sessão.
+  habilidades: z.array(z.string()).min(1, "Escolha ao menos uma habilidade."),
+});
+
+// Repare no que NÃO está aqui: o papel. Quem se cadastra pelo site é
+// candidata, e quem decide isso é a ação.
+export const EsquemaDoCadastro = z.object({
+  nome: z.string("Diga o seu nome completo.").trim().min(3, "Diga o seu nome completo."),
+  email: z.email("Esse e-mail não parece válido."),
+  senha: z.string("A senha precisa de pelo menos 8 caracteres.").min(8, "A senha precisa de pelo menos 8 caracteres."),
 });
 
 // ─── FRENTE 4 ──────────────────────────────────────────────────────────
