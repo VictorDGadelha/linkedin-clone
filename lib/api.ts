@@ -198,4 +198,7 @@ export async function contarCandidaturas(vagaId: string): Promise<number> {
   const lista = await ler<Candidatura[]>(`/vagas/${encodeURIComponent(vagaId)}/candidaturas`, "candidaturas");
   return lista?.length ?? 0;
 }
+export async function apagarPessoa(id: string) {
+  return gravar<null>("DELETE", `/pessoas/${encodeURIComponent(id)}`);
+}
 

@@ -11,7 +11,7 @@ import BotaoDeEnviar from "@/components/BotaoDeEnviar";
 import BotaoDeApagar from "@/components/BotaoDeApagar";
 import { arquivar, desarquivar } from "@/app/vagas/acoes";
 import { apagar } from "@/app/vagas/[id]/editar/acoes";
-import { sair } from "./acoes";
+import { apagarConta, sair } from "./acoes";
 
 export const metadata: Metadata = {
   title: "Minha área · Leque de Vagas",
@@ -42,6 +42,16 @@ export default async function Painel() {
           </Link>
         </p>
       )}
+            {/* Frente 3 · aula 10 */}
+      <h2>Apagar a conta</h2>
+      <p>A conta some, e as suas candidaturas vão junto. Não tem volta.</p>
+      <BotaoDeApagar
+        acao={apagarConta}
+        pergunta="Apagar a sua conta? As suas candidaturas vão junto."
+        enviando="Apagando…"
+      >
+        Apagar a minha conta
+      </BotaoDeApagar>
 
       <form action={sair} className="mt-8">
         <BotaoDeEnviar variante="secundario" enviando="Saindo…">
