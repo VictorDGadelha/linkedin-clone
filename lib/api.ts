@@ -2,10 +2,9 @@
 // FRENTE 1 · Camada centralizada de acesso a dados da aplicação.
 // Este é o ÚNICO arquivo do projeto que conhece o endereço da API do Leque de Vagas.
 // As outras três frentes apenas importam e chamam estas funções.
-import type { CandidaturaComVaga } from "@/lib/tipos";
-
 import type {
   Candidatura,
+  CandidaturaComVaga,
   Empresa,
   Pessoa,
   Vaga,
@@ -177,28 +176,75 @@ export async function guardarEmpresa(empresa: Empresa) {
 }
 
 /* ─── FRENTE 3 · CANDIDATURAS ───────────────────────────────────────────── */
-export async function guardarPessoa(pessoa: { nome: string; email: string; senha: string }) {
+export async function guardarPessoa(pessoa: {
+  nome: string;
+  email: string;
+  senha: string;
+}) {
   return gravar<Pessoa>("POST", "/pessoas", pessoa);
 }
 
 export async function guardarCandidatura(
   vagaId: string,
-  candidatura: { nome: string; email: string; habilidades: string[]; pessoaId: string },
+  candidatura: {
+    nome: string;
+    email: string;
+    habilidades: string[];
+    pessoaId: string;
+  }
 ) {
-  return gravar<Candidatura>("POST", `/vagas/${encodeURIComponent(vagaId)}/candidaturas`, candidatura);
+  return gravar<Candidatura>(
+    "POST",
+    `/vagas/${encodeURIComponent(vagaId)}/candidaturas`,
+    candidatura
+  );
 }
 
 /** As candidaturas de UMA pessoa, cada uma com o título e a empresa da vaga. */
-export async function listarCandidaturasDe(pessoaId: string): Promise<CandidaturaComVaga[]> {
-  return (await ler<CandidaturaComVaga[]>(`/pessoas/${encodeURIComponent(pessoaId)}/candidaturas`, "candidaturas")) ?? [];
+export async function listarCandidaturasDe(
+  pessoaId: string
+): Promise<CandidaturaComVaga[]> {
+  return (
+    (await ler<CandidaturaComVaga[]>(
+      `/pessoas/${encodeURIComponent(pessoaId)}/candidaturas`,
+      "candidaturas"
+    )) ?? []
+  );
 }
 
 /** Quantas candidaturas uma vaga tem. */
 export async function contarCandidaturas(vagaId: string): Promise<number> {
-  const lista = await ler<Candidatura[]>(`/vagas/${encodeURIComponent(vagaId)}/candidaturas`, "candidaturas");
+  const lista = await ler<Candidatura[]>(
+    `/vagas/${encodeURIComponent(vagaId)}/candidaturas`,
+    "candidaturas"
+  );
   return lista?.length ?? 0;
 }
+
 export async function apagarPessoa(id: string) {
   return gravar<null>("DELETE", `/pessoas/${encodeURIComponent(id)}`);
 }
 
+/* ─── FRENTE 4 · BUSCA, NÚMEROS E POSSE ────────────────────────────────── */
+
+/** O dono de uma vaga — o que o arquivar precisa para decidir.
+    Busca a vaga pela camada centralizada e extrai apenas id e autorId. */
+export async function buscarDonoDaVaga(
+  id: string
+): Promise<{ id: string; autorId: string | null } | null> {
+  const vaga = await buscarVaga(id);
+  if (!vaga) return null;
+  return { id: vaga.id, autorId: vaga.autorId ?? null };
+}
+
+/** Conta vagas abertas e para iniciantes a partir da listagem centralizada. */
+export async function contarVagas(): Promise<{
+  total: number;
+  iniciantes: number;
+}> {
+  const vagas = await listarVagas();
+  return {
+    total: vagas.length,
+    iniciantes: vagas.filter((v) => v.aceitaIniciante).length,
+  };
+}

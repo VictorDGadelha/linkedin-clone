@@ -1,17 +1,7 @@
-import { prisma } from "@/lib/prisma";
+import { contarVagas } from "@/lib/api";
 
 export default async function NumerosDoCatalogo() {
-  // O banco conta e devolve apenas um número inteiro, sem trafegar as linhas pela rede.
-  const total = await prisma.vaga.count({
-    where: { arquivada: false },
-  });
-
-  const iniciantes = await prisma.vaga.count({
-    where: {
-      arquivada: false,
-      aceitaIniciante: true,
-    },
-  });
+  const { total, iniciantes } = await contarVagas();
 
   return (
     <p className="numeros">
