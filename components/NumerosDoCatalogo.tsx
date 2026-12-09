@@ -1,12 +1,12 @@
-import { contarVagas } from "@/lib/api";
+import { buscarNumeros } from "@/lib/api";
 
 export default async function NumerosDoCatalogo() {
-  const { total, iniciantes } = await contarVagas();
+  const numeros = await buscarNumeros();
 
   return (
     <p className="text-sm text-suave">
-      <strong>{total}</strong> vagas ·{" "}
-      <strong>{iniciantes}</strong> aceitam quem está começando
+      <strong>{numeros.total}</strong> vagas abertas ·{" "}
+      <strong>{numeros.aceitamIniciante}</strong> aceitam quem está começando
     </p>
   );
 }

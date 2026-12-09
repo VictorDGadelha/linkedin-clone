@@ -6,6 +6,7 @@ import type {
   Candidatura,
   CandidaturaComVaga,
   Empresa,
+  Numeros,
   Pessoa,
   Vaga,
   VagaNova,
@@ -225,26 +226,11 @@ export async function apagarPessoa(id: string) {
   return gravar<null>("DELETE", `/pessoas/${encodeURIComponent(id)}`);
 }
 
-/* ─── FRENTE 4 · BUSCA, NÚMEROS E POSSE ────────────────────────────────── */
+/* ─── FRENTE 4 · NÚMEROS E ARQUIVAR ─────────────────────────────────────── */
 
-/** O dono de uma vaga — o que o arquivar precisa para decidir.
-    Busca a vaga pela camada centralizada e extrai apenas id e autorId. */
-export async function buscarDonoDaVaga(
-  id: string
-): Promise<{ id: string; autorId: string | null } | null> {
-  const vaga = await buscarVaga(id);
-  if (!vaga) return null;
-  return { id: vaga.id, autorId: vaga.autorId ?? null };
-}
-
-/** Conta vagas abertas e para iniciantes a partir da listagem centralizada. */
-export async function contarVagas(): Promise<{
-  total: number;
-  iniciantes: number;
-}> {
-  const vagas = await listarVagas();
-  return {
-    total: vagas.length,
-    iniciantes: vagas.filter((v) => v.aceitaIniciante).length,
-  };
+/** A API conta e devolve números: nenhuma vaga atravessa a rede para virar um total. */
+export async function buscarNumeros(): Promise<Numeros> {
+  const numeros = await ler<Numeros>("/numeros", "vagas");
+  if (!numeros) throw new Error("GET /numeros respondeu 404");
+  return numeros;
 }
