@@ -6,32 +6,46 @@ type FiltrosProps = {
   areas: string[];
 };
 
-export default function Filtros({ busca, aoMudarBusca, area, aoMudarArea, areas }: FiltrosProps) {
+export default function Filtros({
+  busca,
+  aoMudarBusca,
+  area,
+  aoMudarArea,
+  areas,
+}: FiltrosProps) {
   return (
-    <div className="filtros-container">
-      <input 
-        type="text" 
-        placeholder="Buscar por título..." 
-        value={busca} 
-        onChange={(e) => aoMudarBusca(e.target.value)} 
-        style={{ padding: '8px', width: '100%', marginBottom: '16px' }}
+    <div className="my-4 grid gap-3">
+      {/* O rótulo continua, escondido: o sr-only agora é do Tailwind. */}
+      <label className="sr-only" htmlFor="busca">
+        Buscar vaga
+      </label>
+      <input
+        id="busca"
+        type="search"
+        placeholder="Buscar por título ou empresa"
+        value={busca}
+        onChange={(e) => aoMudarBusca(e.target.value)}
+        className="rounded-lg border border-borda-campo bg-superficie px-3 py-2.5"
       />
-      
-      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-        {areas.map(nomeArea => (
-          <button 
-            key={nomeArea}
-            onClick={() => aoMudarArea(nomeArea)}
-            style={{
-              padding: '6px 12px',
-              cursor: 'pointer',
-              backgroundColor: area === nomeArea ? '#0070f3' : '#eaeaea',
-              color: area === nomeArea ? 'white' : 'black',
-              border: 'none',
-              borderRadius: '4px'
-            }}
+
+      {/* role="group" com nome: o leitor de tela diz "Filtrar por área,
+          grupo" ao chegar nos chips — e não seis botões soltos. */}
+      <div
+        role="group"
+        aria-label="Filtrar por área"
+        className="flex flex-wrap gap-2"
+      >
+        {areas.map((nome) => (
+          <button
+            key={nome}
+            type="button"
+            // Botão que liga e desliga é aria-pressed. O leitor de tela diz
+            // "pressionado" no ligado — e o estilo sai do MESMO atributo.
+            aria-pressed={nome === area}
+            onClick={() => aoMudarArea(nome)}
+            className="rounded-full border border-borda px-3 py-1.5 text-suave aria-pressed:border-principal aria-pressed:font-semibold aria-pressed:text-principal"
           >
-            {nomeArea}
+            {nome}
           </button>
         ))}
       </div>
