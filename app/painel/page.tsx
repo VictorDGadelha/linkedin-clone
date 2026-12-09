@@ -5,13 +5,14 @@ import { usuarioAtual, type Quem } from "@/lib/sessao";
 import {
   buscarEmpresa,
   listarArquivadasDoAutor,
+  listarCandidaturasDe,
   listarVagasDoAutor,
 } from "@/lib/api";
 import BotaoDeEnviar from "@/components/BotaoDeEnviar";
 import BotaoDeApagar from "@/components/BotaoDeApagar";
 import { arquivar, desarquivar } from "@/app/vagas/acoes";
 import { apagar } from "@/app/vagas/[id]/editar/acoes";
-import { apagarConta, sair } from "./acoes";
+import { apagarConta, desistir, sair } from "./acoes";
 
 export const metadata: Metadata = {
   title: "Minha área · Leque de Vagas",
@@ -34,15 +35,10 @@ export default async function Painel() {
       {quem.papel === "empresa" ? (
         <PainelDaEmpresa quem={quem} />
       ) : (
-        <p className="text-sm text-suave">
-          Você está aqui como{" "}
-          <strong className="text-principal">candidata</strong> ·{" "}
-          <Link href="/vagas" className="text-principal">
-            ver vagas abertas
-          </Link>
-        </p>
+        <PainelDaCandidata quem={quem} />
       )}
-            {/* Frente 3 · aula 10 */}
+
+      {/* Frente 3 · aula 10 */}
       <h2>Apagar a conta</h2>
       <p>A conta some, e as suas candidaturas vão junto. Não tem volta.</p>
       <BotaoDeApagar
@@ -166,6 +162,62 @@ async function PainelDaEmpresa({ quem }: { quem: Quem }) {
             ))}
           </ul>
         </>
+      )}
+    </>
+  );
+}
+
+/* Frente 3 e Frente 4 · painel da candidata com botão Desistir (aula 10) */
+async function PainelDaCandidata({ quem }: { quem: Quem }) {
+  const candidaturas = await listarCandidaturasDe(quem.id);
+
+  return (
+    <>
+      <h2>Suas candidaturas</h2>
+      {candidaturas.length === 0 ? (
+        <p className="text-suave">
+          Nenhuma ainda. <Link href="/vagas">Ver as vagas</Link>
+        </p>
+      ) : (
+        <ul className="grid gap-3">
+          {candidaturas.map((c) => (
+            <li
+              key={c.id}
+              className={`${CARTAO} flex flex-wrap items-center justify-between gap-3 px-4 py-3.5`}
+            >
+              {c.vaga ? (
+                <Link href={`/vagas/${c.vaga.id}`} className="no-underline">
+                  <span className="font-semibold text-principal">
+                    {c.vaga.titulo}
+                  </span>
+                  <span className="block text-sm text-suave">
+                    {c.vaga.empresa} · enviada em{" "}
+                    {new Date(c.enviadaEm).toLocaleDateString("pt-BR")}
+                  </span>
+                </Link>
+              ) : (
+                <div>
+                  <span className="font-semibold text-suave">
+                    Vaga encerrada
+                  </span>
+                  <span className="block text-sm text-suave">
+                    enviada em{" "}
+                    {new Date(c.enviadaEm).toLocaleDateString("pt-BR")}
+                  </span>
+                </div>
+              )}
+
+              {/* Frente 4 · aula 10 */}
+              <BotaoDeApagar
+                acao={desistir.bind(null, c.id)}
+                pergunta={`Desistir da candidatura${c.vaga ? ` a "${c.vaga.titulo}"` : ""}?`}
+                enviando="Desistindo…"
+              >
+                Desistir
+              </BotaoDeApagar>
+            </li>
+          ))}
+        </ul>
       )}
     </>
   );

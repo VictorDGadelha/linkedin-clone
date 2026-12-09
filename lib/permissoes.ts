@@ -44,6 +44,15 @@ export function podeCandidatar(
 
 // ─── FRENTE 4 · Busca e números ─────────────────────────────────────────
 /** Arquivar e desarquivar: só quem publicou. Vaga sem dono ninguém mexe. */
+
+/** Desistir de uma candidatura: só a pessoa que se candidatou. (aula 10 · frente 4) */
+export function podeDesistir(
+  quem: Quem | null,
+  candidatura: { pessoaId: string | null }
+): boolean {
+  return quem !== null && candidatura.pessoaId === quem.id;
+}
+
 export function podeArquivar(
   quem: Quem | null,
   vaga: { autorId: string | null }

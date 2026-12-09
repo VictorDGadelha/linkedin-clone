@@ -234,3 +234,17 @@ export async function buscarNumeros(): Promise<Numeros> {
   if (!numeros) throw new Error("GET /numeros respondeu 404");
   return numeros;
 }
+
+export async function buscarCandidatura(
+  id: string
+): Promise<Candidatura | undefined> {
+  return ler<Candidatura>(
+    `/candidaturas/${encodeURIComponent(id)}`,
+    "candidaturas"
+  );
+}
+
+/** (aula 10 · frente 4) Desistir. */
+export async function apagarCandidatura(id: string) {
+  return gravar<null>("DELETE", `/candidaturas/${encodeURIComponent(id)}`);
+}
