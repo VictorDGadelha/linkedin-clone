@@ -1,7 +1,8 @@
 "use server";
 
-import { updateTag } from "next/cache";
-import { arquivarVaga, buscarVaga, desarquivarVaga } from "@/lib/api";
+import { revalidatePath, updateTag } from "next/cache";
+import { prisma } from "@/lib/prisma";
+import { buscarVaga, desarquivarVaga } from "@/lib/api";
 import { EsquemaDeArquivar } from "@/lib/esquemas";
 import { podeArquivar } from "@/lib/permissoes";
 import { usuarioAtual } from "@/lib/sessao";
@@ -18,8 +19,15 @@ export async function arquivar(dados: FormData) {
   ]);
   if (!vaga || !podeArquivar(quem, vaga)) return;
 
-  await arquivarVaga(vaga.id);
+  // Aula 06: update no banco (soft-delete), sem apagar o registro nem candidaturas
+  await prisma.vaga.update({
+    where: { id: vaga.id },
+    data: { arquivada: true },
+  });
+
+  // Continua necessário. O banco não avisa o cache — nunca avisou.
   updateTag("vagas");
+  revalidatePath("/vagas");
 }
 
 /* (aula 10 · frente 1) O caminho de volta do arquivar, com a mesma tranca. */
@@ -35,4 +43,5 @@ export async function desarquivar(dados: FormData) {
 
   await desarquivarVaga(vaga.id);
   updateTag("vagas");
+  revalidatePath("/vagas");
 }
