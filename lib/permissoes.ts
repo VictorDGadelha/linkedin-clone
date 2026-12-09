@@ -32,7 +32,11 @@ export function podeEditarVaga(
 }
 
 // ─── FRENTE 2 · Empresa ─────────────────────────────────────────────────
-// (Frente 2 acrescenta podeEditarEmpresa aqui)
+export function podeEditarEmpresa(
+  quem: Quem | null,
+  slug: string | null): boolean {
+    return quem?.papel === "empresa" && quem.empresaSlug === slug;
+  }
 
 // ─── FRENTE 3 · Pessoa e candidatura ────────────────────────────────────
 /** Candidatar-se: somente pessoas com papel de candidata. */
