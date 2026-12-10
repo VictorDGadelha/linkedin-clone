@@ -9,6 +9,9 @@ Projeto do curso **Introdução ao Next.js** (NickDev, 2026.2).
 - **Documentação interativa (Swagger):**  
   https://aulas.umlequedetecnologia.com.br/api/leque-de-vagas/docs
 
+- **Link Vercel (Vercel):**  
+  https://linkedin-clone-v66o.vercel.app/
+
 ---
 
 ## A equipe
