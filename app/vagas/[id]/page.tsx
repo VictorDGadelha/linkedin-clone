@@ -90,7 +90,7 @@ export default async function PaginaDaVaga({ params }: Props) {
       {/* Componente de cliente da Frente 3: Formulário de candidatura */}
       <section className="border-t border-borda pt-6">
         <h2>Candidatar-se a esta oportunidade</h2>
-        <FormularioDeCandidatura tituloDaVaga={vaga.titulo} />
+        <FormularioDeCandidatura vaga={vaga} />
       </section>
     </article>
   );
